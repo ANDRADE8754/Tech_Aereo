@@ -17,7 +17,10 @@ class _ReservasPageState extends State<ReservasPage> {
   String mensaje = "";
 
   Future<void> cargar() async {
-    setState(() { cargando = true; mensaje = ""; });
+    setState(() {
+      cargando = true;
+      mensaje = "";
+    });
     try {
       final data = await reservasService.listarMisReservas();
       setState(() => reservas = data);
@@ -32,11 +35,17 @@ class _ReservasPageState extends State<ReservasPage> {
     try {
       await reservasService.cancelarReserva(id);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Reserva cancelada")));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Reserva cancelada"),
+          backgroundColor: Colors.orange,
+        ),
+      );
       cargar();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: $e")));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text("Error: $e")));
     }
   }
 
@@ -48,27 +57,81 @@ class _ReservasPageState extends State<ReservasPage> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text("Mis reservas")),
+      backgroundColor: scheme.surfaceContainerLowest,
+      appBar: AppBar(
+        title: const Text("Mis reservas"),
+        backgroundColor: scheme.primary,
+        foregroundColor: Colors.white,
+        iconTheme: const IconThemeData(color: Colors.white),
+        actions: [
+          IconButton(
+            onPressed: cargar,
+            icon: const Icon(Icons.refresh),
+            tooltip: "Actualizar",
+          ),
+        ],
+      ),
       body: cargando
           ? const Center(child: CircularProgressIndicator())
-          : Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  Text(mensaje, style: const TextStyle(color: Colors.red)),
-                  Expanded(
-                    child: ListView.builder(
+          : mensaje.isNotEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.wifi_off,
+                            size: 56, color: Colors.red.shade300),
+                        const SizedBox(height: 12),
+                        Text(
+                          mensaje,
+                          style: TextStyle(color: Colors.red.shade700),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          onPressed: cargar,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text("Reintentar"),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : reservas.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.confirmation_number_outlined,
+                              size: 64, color: Colors.grey.shade400),
+                          const SizedBox(height: 12),
+                          Text(
+                            "No tienes reservas aún",
+                            style: TextStyle(
+                                color: Colors.grey.shade600,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            "Busca vuelos y reserva tus asientos",
+                            style: TextStyle(
+                                color: Colors.grey.shade400, fontSize: 13),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(16),
                       itemCount: reservas.length,
                       itemBuilder: (context, index) => ReservaCard(
                         reserva: reservas[index],
                         onCancelar: () => cancelar(reservas[index].id),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
     );
   }
 }

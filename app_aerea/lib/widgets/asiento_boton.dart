@@ -13,35 +13,58 @@ class AsientoBoton extends StatelessWidget {
     required this.onTap,
   });
 
+  bool get _esVentana {
+    final letra = asiento.numeroAsiento.replaceAll(RegExp(r'[0-9]'), '');
+    return letra == 'A' || letra == 'D';
+  }
+
   @override
   Widget build(BuildContext context) {
-    Color color;
+    final Color bgColor;
+    final Color textColor;
 
     if (asiento.reservado) {
-      color = Colors.red;
+      bgColor = Colors.red.shade300;
+      textColor = Colors.white;
     } else if (seleccionado) {
-      color = Colors.green;
+      bgColor = Colors.green.shade600;
+      textColor = Colors.white;
     } else {
-      color = Colors.blue;
+      bgColor = Theme.of(context).colorScheme.primaryContainer;
+      textColor = Theme.of(context).colorScheme.onPrimaryContainer;
     }
 
-    return InkWell(
+    return GestureDetector(
       onTap: asiento.disponible ? onTap : null,
-      child: Container(
-        width: 58,
-        height: 48,
-        alignment: Alignment.center,
-        margin: const EdgeInsets.all(6),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        width: 56,
+        height: 52,
         decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(12),
+          color: bgColor,
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: seleccionado
+              ? [BoxShadow(color: Colors.green.withValues(alpha: 0.4), blurRadius: 6, offset: const Offset(0, 2))]
+              : [],
         ),
-        child: Text(
-          asiento.numeroAsiento,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              _esVentana ? Icons.window : Icons.airline_seat_recline_normal,
+              size: 16,
+              color: textColor.withValues(alpha: 0.85),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              asiento.numeroAsiento,
+              style: TextStyle(
+                color: textColor,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
+          ],
         ),
       ),
     );
